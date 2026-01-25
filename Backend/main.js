@@ -1,5 +1,5 @@
 import dotenv from "dotenv";
-dotenv.config({ path: "./Backend/.env" });
+dotenv.config();
 import express from 'express';
 import mongoose from 'mongoose';
 import cors from "cors";
@@ -17,8 +17,10 @@ app.use("/post",postRouter);
 
 
 async function main(){
-  await mongoose.connect(process.env.MONGO_URL);
-  console.log("MongoDB Connected ✅");
+  await mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log("MongoDB connected"))
+  .catch(err => console.error(err));
+
   app.listen(process.env.PORT, () => {
     console.log("Server running on port", process.env.PORT);
 
