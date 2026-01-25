@@ -3,10 +3,31 @@ import { postModel } from './db.js';
 import {auth} from './middleware.js';
 
 const postRouter = Router();
+
+
+postRouter.get("/feed", async (req, res) => {
+  try {
+    const posts = await postModel
+      .find({})
+      .sort({ createdAt: -1 })
+      .populate("userId", "username firstName lastName");
+
+    res.json({
+      posts
+    });
+  } catch (e) {
+    res.status(500).json({
+      message: "Failed to fetch feed",
+      error: e.message
+    });
+  }
+});
+
 postRouter.use(auth);
 
 postRouter.post('/create',async (req,res)=>{
     const {img,caption} = req.body;
+    console.log(req.body)
     const post = await postModel.create({
         userId : req.userId,
         img,
@@ -87,11 +108,15 @@ postRouter.post('/comment/:id',async(req,res)=>{
             createdAt: new Date()
         }
       }
-    })
+    },
+    {new : true}
+)
     res.json({
         message:"Commented Successfully"
     })
 
 })
+
+
 
 export default postRouter

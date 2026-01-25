@@ -1,5 +1,10 @@
 import mongoose, { now } from "mongoose";
 
+//console.log("MONGO_URL =", process.env.MONGO_URL);
+
+//mongoose.connect(process.env.MONGO_URL);
+
+
 const Schema = mongoose.Schema;
 const ObjectId = mongoose.Schema.Types.ObjectId;
 const userSchema = new Schema({

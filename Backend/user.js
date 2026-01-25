@@ -10,6 +10,9 @@ const userRouter = Router();
 
 
 userRouter.post('/signup',async(req,res)=>{
+    // console.log("Signup API hit ✅");
+    // console.log(req.body);
+
     const required = z.object({
         email : z.string().min(5).max(100).email(),
         firstName : z.string().min(3).max(100),
@@ -31,11 +34,14 @@ userRouter.post('/signup',async(req,res)=>{
     await userModel.create({
         email,password : hashpassword,firstName,lastName,username
     })}
-    catch(e){
-        return res.status(403).json({
-            message:"email/username already exist"
-        })
+ 
+    catch (e){
+    return res.status(500).json({
+        message: "Signup failed",
+        error: e.message
+    });
     }
+
 
     res.json({
         message:"Account has been created"
@@ -54,8 +60,8 @@ userRouter.post('/login',async (req,res)=>{
         })
     }
 
-    const matchpassword = await bcrypt.compare(password,user.password);
-    console.log("JWT_SECRET:", process.env.JWT_SECRET);
+    const matchpassword =  bcrypt.compare(password,user.password);
+    //console.log("JWT_SECRET:", process.env.JWT_SECRET);
     if(matchpassword){
         const token = jwt.sign({id:user._id},JWT_SECRET);
         res.json({
